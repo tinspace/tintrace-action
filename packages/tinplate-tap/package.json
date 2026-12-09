@@ -1,0 +1,24 @@
+{
+  "name": "@tinspace/tintrace-tap",
+  "version": "0.1.0",
+  "type": "module",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tinspace/tintrace-action.git"
+  },
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tinspace/tintrace-hono": "^0.1.0",
+    "hono": "^4.7.10"
+  }
+}

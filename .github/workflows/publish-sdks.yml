@@ -1,0 +1,118 @@
+name: Publish SDKs (npm)
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build, typecheck, attest, and pack without publishing to npm"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish-npm:
+    name: Publish @tinspace/* SDKs (npm OIDC Provenance)
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Verify npm supports OIDC Trusted Publishing
+        run: |
+          NPM_VER=$(npm --version)
+          echo "Node $(node --version) | npm $NPM_VER"
+          node -e 'const [maj, min, pat] = process.argv[1].split(".").map(Number); if (maj < 11 || (maj === 11 && (min < 5 || (min === 5 && pat < 1)))) { console.error("npm >= 11.5.1 required for OIDC trusted publishing, got " + process.argv[1]); process.exit(1); }' "$NPM_VER"
+
+      - name: Install workspace dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Verify release tag matches workspace package.json versions
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        shell: bash
+        env:
+          GITHUB_REF_NAME_VAL: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag_ver="${GITHUB_REF_NAME_VAL#v}"
+          for pkg_dir in suite-auth sdk-hono proxy tinplate-tap; do
+            pkg_ver="$(node -p "require('./packages/${pkg_dir}/package.json').version")"
+            if [ "$tag_ver" != "$pkg_ver" ]; then
+              echo "::error::Tag version '${tag_ver}' does not match packages/${pkg_dir}/package.json version '${pkg_ver}'." >&2
+              exit 1
+            fi
+          done
+
+      - name: Typecheck all 4 SDK packages
+        run: |
+          for pkg_dir in suite-auth sdk-hono proxy tinplate-tap; do
+            npm --prefix "packages/${pkg_dir}" run typecheck
+          done
+
+      - name: Pack @tinspace/* tarballs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist-npm
+          for pkg in @tinspace/suite-auth @tinspace/tintrace-hono @tinspace/tintrace-proxy @tinspace/tintrace-tap; do
+            npm pack --workspace="${pkg}" --pack-destination dist-npm
+          done
+          ls -la dist-npm
+
+      - name: Attest build provenance for packed tarballs
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist-npm/*.tgz"
+
+      - name: Upload npm package artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-tintrace-packages
+          path: dist-npm/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Publish @tinspace/* packages in dependency order with OIDC provenance
+        if: ${{ github.event_name == 'push' || inputs.dry_run == false }}
+        shell: bash
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$DRY_RUN" != "false" ]; then
+            echo "Dry-run enabled; skipping npm publish."
+            exit 0
+          fi
+          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
+            unset NODE_AUTH_TOKEN
+            echo "NPM_TOKEN unset; publishing via GitHub Actions OIDC Trusted Publishing."
+          else
+            echo "NPM_TOKEN set; publishing via bootstrap token."
+          fi
+          for pkg_dir in suite-auth sdk-hono proxy tinplate-tap; do
+            (
+              cd "packages/${pkg_dir}"
+              npm publish --provenance --access public
+            )
+          done

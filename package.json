@@ -1,0 +1,19 @@
+{
+  "name": "tintrace-action",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Public GitHub Action, CLI release distribution, and TypeScript SDKs for TinTrace",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.2",
+    "vitest": "^5.1.1"
+  }
+}
