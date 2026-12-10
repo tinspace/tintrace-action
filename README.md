@@ -1,5 +1,12 @@
 # TinTrace GitHub Action & TypeScript SDKs
 
+[![GitHub Release](https://img.shields.io/github/v/release/tinspace/tintrace-action?label=Release)](https://github.com/tinspace/tintrace-action/releases/tag/v0.1.0)
+[![npm @tinspace/tintrace-hono](https://img.shields.io/npm/v/%40tinspace%2Ftintrace-hono?label=npm%20%40tinspace%2Ftintrace-hono)](https://www.npmjs.com/package/@tinspace/tintrace-hono)
+[![Hosted MCP](https://img.shields.io/badge/MCP-api.tintrace.dev%2Fmcp-0ea5e9)](https://api.tintrace.dev/mcp)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.tinspace%2Ftintrace-6366f1)](https://registry.modelcontextprotocol.io/)
+[![TinLab 100/100 Agent Ready](https://img.shields.io/badge/TinLab_Readiness-100%2F100_Agent_Ready-22c55e)](https://tinlab.dev/ratings)
+[![Tin Suite Hub](https://img.shields.io/badge/Tin_Suite-tinspace.dev-111827)](https://tinspace.dev)
+
 Public distribution repository for the **TinTrace** GitHub Action (`tinspace/tintrace-action`), prebuilt CLI release binaries, and `@tinspace/*` TypeScript SDKs.
 
 TinTrace is a zero-storage black-box recorder, tamper-evident verifier, structural diff gate, and sandbox-only replay planner for **MCP**, **A2A v1.0**, and **x402 v2**.

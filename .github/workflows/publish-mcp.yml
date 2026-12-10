@@ -1,0 +1,64 @@
+name: Publish MCP Registry
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["server.json"]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-mcp
+  cancel-in-progress: false
+
+jobs:
+  publish-mcp:
+    name: Publish server.json to MCP Registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validate server.json
+        run: |
+          node -e '
+            const fs = require("fs");
+            const server = JSON.parse(fs.readFileSync("server.json", "utf8"));
+            if (server.name !== "io.github.tinspace/tintrace") {
+              console.error(`Unexpected server.name: ${server.name}`);
+              process.exit(1);
+            }
+            if (!server.description || server.description.length > 100) {
+              console.error(`Invalid description length: ${server.description?.length}`);
+              process.exit(1);
+            }
+            console.log(`Verified server.json (${server.name} @ ${server.version}, desc=${server.description.length} chars)`);
+          '
+      - name: Install mcp-publisher
+        run: |
+          set -euo pipefail
+          EXPECTED_SHA256="4d527ca8f1ced0394c962dc925c2a4a4addef441cbefd62501c875e9481823a8"
+          curl -sSL --fail -o mcp-publisher_linux_amd64.tar.gz "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.9/mcp-publisher_linux_amd64.tar.gz"
+          echo "${EXPECTED_SHA256}  mcp-publisher_linux_amd64.tar.gz" | sha256sum -c -
+          curl -sSL --fail -o registry_1.8.9_checksums.txt "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.9/registry_1.8.9_checksums.txt"
+          grep -E "  mcp-publisher_linux_amd64\.tar\.gz$" registry_1.8.9_checksums.txt | sha256sum -c -
+          tar -xzf mcp-publisher_linux_amd64.tar.gz mcp-publisher
+          chmod +x mcp-publisher
+      - name: Login via GitHub OIDC & publish server.json
+        run: |
+          set -euo pipefail
+          ./mcp-publisher login github-oidc
+          set +e
+          OUT=$(./mcp-publisher publish 2>&1)
+          CODE=$?
+          set -e
+          echo "$OUT"
+          if [ "$CODE" -ne 0 ]; then
+            if echo "$OUT" | grep -Eqi 'cannot publish duplicate version|already exists'; then
+              echo "::notice::MCP Registry version already published — skipping duplicate publish."
+              exit 0
+            fi
+            exit "$CODE"
+          fi
