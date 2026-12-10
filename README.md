@@ -4,6 +4,7 @@
 [![npm @tinspace/tintrace-hono](https://img.shields.io/npm/v/%40tinspace%2Ftintrace-hono?label=npm%20%40tinspace%2Ftintrace-hono)](https://www.npmjs.com/package/@tinspace/tintrace-hono)
 [![Hosted MCP](https://img.shields.io/badge/MCP-api.tintrace.dev%2Fmcp-0ea5e9)](https://api.tintrace.dev/mcp)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.tinspace%2Ftintrace-6366f1)](https://registry.modelcontextprotocol.io/)
+[![Glama MCP server](https://glama.ai/mcp/connectors/io.github.tinspace/tintrace/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.tinspace/tintrace)
 [![TinLab 100/100 Agent Ready](https://img.shields.io/badge/TinLab_Readiness-100%2F100_Agent_Ready-22c55e)](https://tinlab.dev/ratings)
 [![Tin Suite Hub](https://img.shields.io/badge/Tin_Suite-tinspace.dev-111827)](https://tinspace.dev)
 
@@ -40,6 +41,12 @@ TinTrace is a zero-storage black-box recorder, tamper-evident verifier, structur
 | `@tinspace/tintrace-proxy` | Zero-storage recording proxy middleware |
 | `@tinspace/tintrace-tap` | Tinplate guardrail & MCP/A2A/x402 tap recorder |
 | `@tinspace/suite-auth` | Tin Suite Ed25519 / HMAC verification helpers |
+
+## Glama & Official MCP Registry
+
+- **Hosted Streamable HTTP MCP:** [`https://api.tintrace.dev/mcp`](https://api.tintrace.dev/mcp) (`4` stateless forensics tools, `435` tokens, `100/100` Grade A)
+- **Official MCP Registry:** `io.github.tinspace/tintrace` ([registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/))
+- **Glama Directory:** [glama.ai/mcp/connectors/io.github.tinspace/tintrace](https://glama.ai/mcp/connectors/io.github.tinspace/tintrace)
 
 ## Security
 
