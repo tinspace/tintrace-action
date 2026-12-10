@@ -1,3 +1,5 @@
+![TinTrace: zero-storage agent forensics](https://github.com/tinspace/tintrace-action/raw/main/docs/media/tintrace-hero.svg)
+
 # TinTrace Zero-Storage Agent Forensics MCP & Action
 
 [![TinTrace MCP server on Glama](https://glama.ai/mcp/connectors/io.github.tinspace/tintrace/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.tinspace/tintrace)
@@ -5,8 +7,6 @@
 [![GitHub Release](https://img.shields.io/github/v/release/tinspace/tintrace-action?label=Rust%20CLI&color=fbbf24)](https://github.com/tinspace/tintrace-action/releases/tag/v0.1.0)
 [![npm @tinspace/tintrace-hono](https://img.shields.io/npm/v/%40tinspace%2Ftintrace-hono?label=npm%20%40tinspace%2Ftintrace-hono&color=fbbf24)](https://www.npmjs.com/package/@tinspace/tintrace-hono)
 [![TinLab 100/100 Agent Ready](https://img.shields.io/badge/TinLab_Readiness-100%2F100_Agent_Ready-22c55e)](https://tinlab.dev/ratings)
-
-![TinTrace Zero-Storage Forensics Showcase](https://github.com/tinspace/tintrace-action/raw/main/docs/media/tintrace-glama-banner-1200x630.png)
 
 > **Zero-storage black-box recorder, tamper-evident verifier, structural diff gate, and scenario exporter for MCP, A2A v1.0, and x402 v2.**
 > [Browser Viewer (tintrace.dev)](https://tintrace.dev) · [Official MCP Registry](https://registry.modelcontextprotocol.io/) · [Rust CLI v0.1.0](https://github.com/tinspace/tintrace-action/releases/tag/v0.1.0) · [npm SDK](https://www.npmjs.com/package/@tinspace/tintrace-hono) · [TinLab 100/100 Ratings](https://tinlab.dev/ratings) · [Glama Connector](https://glama.ai/mcp/connectors/io.github.tinspace/tintrace)
