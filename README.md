@@ -3,6 +3,8 @@
 # TinTrace Zero-Storage Agent Forensics MCP & Action
 
 [![TinTrace MCP server on Glama](https://glama.ai/mcp/connectors/io.github.tinspace/tintrace/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.tinspace/tintrace)
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub_Marketplace-TinTrace_Action-2ea44f?logo=github)](https://github.com/marketplace/actions/tintrace-cassette-verify-diff-gate)
+[![Cursor / Grok-Build Plugin](https://img.shields.io/badge/Plugin_Directory-TinTrace_MCP-111827)](https://grok-build.directory/plugins/tintrace-zero-storage-agent-forensics)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.tinspace%2Ftintrace-6366f1)](https://registry.modelcontextprotocol.io/)
 [![GitHub Release](https://img.shields.io/github/v/release/tinspace/tintrace-action?label=Rust%20CLI&color=fbbf24)](https://github.com/tinspace/tintrace-action/releases/tag/v0.1.0)
 [![npm @tinspace/tintrace-hono](https://img.shields.io/npm/v/%40tinspace%2Ftintrace-hono?label=npm%20%40tinspace%2Ftintrace-hono&color=fbbf24)](https://www.npmjs.com/package/@tinspace/tintrace-hono)
