@@ -115,7 +115,7 @@ tintrace export-scenario session.tintrace --suite-name prod-regression > suite.y
 ## 5. GitHub Action Usage
 
 ```yaml
-- uses: tinspace/tintrace-action@v0
+- uses: tinspace/tintrace-action@v0.1.0
   with:
     mode: diff
     baseline: ./cassettes/baseline.tintrace
