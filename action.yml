@@ -1,8 +1,8 @@
 name: "TinTrace Cassette Verify & Diff Gate"
-description: "Verify tamper-evident .tintrace cassettes, diff baseline vs candidate runs, enforce sandbox-only replay, and export TinLab scenarios without storing customer payloads."
+description: "Verify hash-chained .tintrace cassettes, diff agent runs, enforce sandbox-only replay, and export TinLab scenarios."
 branding:
   icon: "shield"
-  color: "slate"
+  color: "gray-dark"
 
 inputs:
   mode:
