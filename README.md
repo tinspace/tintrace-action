@@ -108,7 +108,7 @@ tintrace export-scenario session.tintrace --name prod-regression > suite.yaml
 | `@tinspace/tintrace-hono` | Hono middleware & redaction/event spool primitives |
 | `@tinspace/tintrace-proxy` | Zero-storage recording proxy middleware |
 | `@tinspace/tintrace-tap` | Tinplate guardrail & MCP/A2A/x402 tap recorder |
-| `@tinspace/suite-auth` | Unified Tin Suite API key & x402 v2 sandbox authorization helpers |
+| `@tinspace/suite-auth` | Unified TINSPACE API key & x402 v2 sandbox authorization helpers |
 
 ---
 
@@ -138,5 +138,5 @@ tintrace export-scenario session.tintrace --name prod-regression > suite.yaml
 - **Zero Storage Bindings:** Both `tintrace.dev` and `api.tintrace.dev` run with **zero** D1, KV, or R2 bindings; all MCP and REST operations execute purely in memory.
 - **Trust & Security:** See [SECURITY.md](./SECURITY.md) for coordinated vulnerability disclosure (do **not** file security vulnerabilities as public GitHub issues). [Security Center](https://tintrace.dev/security) · [GDPR](https://tintrace.dev/security/gdpr) · [Privacy](https://tintrace.dev/privacy) · [Support](https://tintrace.dev/support) (`support@tinspace.dev` / `security@tinspace.dev`)
 - **License:** MIT — see [LICENSE-MIT](./LICENSE-MIT).
-- **Service Policy:** Self-serve TinTrace APIs, MCP endpoints, CLI, and SDKs are provided **as-is, best-effort, no SLA unless agreed in a written Business/Enterprise contract.**
+- **Service Policy:** Self-serve tiers are best-effort; written SLAs available on Business.
 - **Sibling Suite:** [Tinplate](https://tinplate.dev) · [TinLab](https://tinlab.dev) · [Tinspace](https://tinspace.dev)
