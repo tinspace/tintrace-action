@@ -67,19 +67,21 @@ function isBlockedIpv4Octets(a: number, b: number, c: number, d: number): boolea
 function parseIpv4Literal(raw: string): [number, number, number, number] | null {
   const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(raw);
   if (!m) return null;
+  const parts = [m[1]!, m[2]!, m[3]!, m[4]!];
+  if (parts.some((p) => p.length > 1 && p.startsWith("0"))) return null;
   const octets: [number, number, number, number] = [
-    Number(m[1]),
-    Number(m[2]),
-    Number(m[3]),
-    Number(m[4]),
+    Number(parts[0]),
+    Number(parts[1]),
+    Number(parts[2]),
+    Number(parts[3]),
   ];
   if (octets.some((o) => o < 0 || o > 255)) return null;
   return octets;
 }
 
 function parseIpv6Hextets(raw: string): number[] | null {
-  const clean = raw.toLowerCase().replace(/^\[|\]$/g, "").split("%")[0] ?? "";
-  if (!clean.includes(":")) return null;
+  const clean = raw.toLowerCase().replace(/^\[|\]$/g, "");
+  if (clean.includes("%") || !clean.includes(":")) return null;
 
   let addr = clean;
   const lastColon = addr.lastIndexOf(":");
@@ -122,12 +124,19 @@ function parseIpv6Hextets(raw: string): number[] | null {
 
 export function isBlockedPrivateIp(ip: string): boolean {
   const clean = ip.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  if (!clean || clean.includes("%")) return true;
   const ipv4 = parseIpv4Literal(clean);
   if (ipv4) {
     return isBlockedIpv4Octets(ipv4[0], ipv4[1], ipv4[2], ipv4[3]);
   }
+  const looksLikeNonCanonicalIpv4 =
+    /^[0-9.]+$/.test(clean) ||
+    /^0x[0-9a-f]+$/i.test(clean) ||
+    clean.split(".").every((label) => /^(?:\d+|0x[0-9a-f]+)$/i.test(label));
+  if (looksLikeNonCanonicalIpv4) return true;
+  if (!clean.includes(":")) return false;
   const w = parseIpv6Hextets(clean);
-  if (!w) return false;
+  if (!w) return true;
 
   const isAllZeroPrefix = (count: number) => {
     for (let i = 0; i < count; i += 1) {
@@ -164,6 +173,8 @@ export function isBlockedPrivateIp(ip: string): boolean {
   if ((w[0]! & 0xffc0) === 0xfec0) return true;
   // Multicast ff00::/8
   if ((w[0]! & 0xff00) === 0xff00) return true;
+  // Strict global-unicast allowlist: 2000::/3 only (after embedded-IPv4 checks above)
+  if ((w[0]! & 0xe000) !== 0x2000) return true;
 
   return false;
 }
@@ -221,7 +232,7 @@ export async function validateResolvedHostname(
     ? await customResolveHost(clean)
     : await resolveWithNodeDns(clean);
   if (resolved === null) {
-    return;
+    throw new Error(`Upstream DNS resolution unavailable for ${hostname}`);
   }
   if (resolved.length === 0) {
     throw new Error(`Upstream DNS resolution returned zero addresses for ${hostname}`);

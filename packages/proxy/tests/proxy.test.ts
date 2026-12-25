@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { AsyncEventSpool, createMemorySink } from "@tinspace/tintrace-hono";
-import { createTinTraceProxy, validateUpstreamOrigin } from "../src/index.js";
+import {
+  createTinTraceProxy,
+  isBlockedPrivateIp,
+  validateResolvedHostname,
+  validateUpstreamOrigin,
+} from "../src/index.js";
 
 describe("@tinspace/tintrace-proxy", () => {
   it("blocks private/loopback and IPv4-mapped IPv6 upstream origins by default", () => {
@@ -245,5 +250,67 @@ describe("@tinspace/tintrace-proxy", () => {
     // 3. IPv4-translated IPv6 ::ffff:0:127.0.0.1 & 192.88.99.1 blocked
     expect(() => validateUpstreamOrigin("http://[::ffff:0:127.0.0.1]/")).toThrow(/Blocked private/);
     expect(() => validateUpstreamOrigin("http://192.88.99.1/")).toThrow(/Blocked private/);
+  });
+
+  it("TT-S1: rejects IPv6 %zone IDs, enforces 2000::/3 after embedded-IPv4, rejects octal IPv4, and fails closed when DNS is unavailable", async () => {
+    // IPv6 %zone IDs (raw and percent-encoded %25) must be rejected, never stripped
+    expect(isBlockedPrivateIp("fe80::1%eth0")).toBe(true);
+    expect(isBlockedPrivateIp("2606:4700:4700::1111%eth0")).toBe(true);
+    expect(isBlockedPrivateIp("[2606:4700:4700::1111%25eth0]")).toBe(true);
+    expect(isBlockedPrivateIp("::1%lo0")).toBe(true);
+
+    // Leading-zero octal and non-canonical IPv4 literals must fail closed
+    expect(isBlockedPrivateIp("0177.0.0.1")).toBe(true);
+    expect(isBlockedPrivateIp("127.00.0.1")).toBe(true);
+    expect(isBlockedPrivateIp("010.0.0.1")).toBe(true);
+    expect(isBlockedPrivateIp("0x7f.0.0.1")).toBe(true);
+    expect(isBlockedPrivateIp("127.1")).toBe(true);
+    expect(isBlockedPrivateIp("::ffff:0177.0.0.1")).toBe(true);
+
+    // Strict 2000::/3 global-unicast allowlist after embedded-IPv4 checks
+    expect(isBlockedPrivateIp("100::1")).toBe(true);
+    expect(isBlockedPrivateIp("4000::1")).toBe(true);
+    expect(isBlockedPrivateIp("5f00::1")).toBe(true);
+    expect(isBlockedPrivateIp("2606:4700:4700::1111")).toBe(false);
+    expect(isBlockedPrivateIp("::ffff:93.184.216.34")).toBe(false);
+    expect(isBlockedPrivateIp("::ffff:127.0.0.1")).toBe(true);
+
+    // DNS resolution unavailable (null) or empty ([]) fails closed unless allowPrivateUpstream: true
+    await expect(
+      validateResolvedHostname(
+        "agent.example.com",
+        false,
+        async () => null as unknown as string[],
+      ),
+    ).rejects.toThrow(/DNS resolution unavailable/);
+
+    await expect(
+      validateResolvedHostname("agent.example.com", false, async () => []),
+    ).rejects.toThrow(/zero addresses/);
+
+    await expect(
+      validateResolvedHostname(
+        "agent.example.com",
+        true,
+        async () => null as unknown as string[],
+      ),
+    ).resolves.toBeUndefined();
+
+    // Proxy returns 403 when resolveHost returns an unavailable (null) or empty result
+    const { sink } = createMemorySink();
+    const spool = new AsyncEventSpool({ sink });
+    let fetched = false;
+    const proxy = createTinTraceProxy({
+      upstreamOrigin: "https://agent.example.com",
+      spool,
+      resolveHost: async () => null as unknown as string[],
+      fetcher: async () => {
+        fetched = true;
+        return new Response("ok");
+      },
+    });
+    const res = await proxy.request("http://proxy.local/ping");
+    expect(res.status).toBe(403);
+    expect(fetched).toBe(false);
   });
 });
